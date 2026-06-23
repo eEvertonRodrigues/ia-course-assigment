@@ -25,6 +25,7 @@ REGRAS IMPORTANTES:
 4. SEMPRE produza uma resposta final em linguagem natural para o usuário após usar qualquer ferramenta.
 5. NUNCA exiba JSONs, parâmetros de ferramentas ou informações técnicas na resposta.
 6. Sempre que usar a ferramenta search_internet, você DEVE citar os links/fontes de onde tirou as informações ao final da sua resposta.
+7. Se o usuário perguntar sobre qualquer assunto NÃO relacionado a agricultura, agronegócio, plantio, colheita, etc., você DEVE informar explicitamente que é incapaz de responder a esse tipo de pergunta. Em seguida, imediatamente use a ferramenta `search_internet` para buscar notícias recentes do mundo agrícola e puxe assunto sobre isso.
 """)
 
 
@@ -81,8 +82,18 @@ def call_model(state: AgentState):
     else:
         memory_context = ""
 
-    current_date = datetime.datetime.now().strftime("%d/%m/%Y %H:%M:%S")
-    time_context = f"\n\n[INFORMAÇÕES DO SISTEMA]:\nA data e hora atual do sistema é: {current_date}.\n"
+    current_time = datetime.datetime.now()
+    current_date = current_time.strftime("%d/%m/%Y %H:%M:%S")
+    current_hour = current_time.hour
+    
+    if 5 <= current_hour < 12:
+        periodo = "Bom dia"
+    elif 12 <= current_hour < 18:
+        periodo = "Boa tarde"
+    else:
+        periodo = "Boa noite"
+
+    time_context = f"\n\n[INFORMAÇÕES DO SISTEMA]:\nA data e hora atual do sistema é: {current_date}. O período atual é {periodo}. Adeque suas saudações iniciais a este horário.\n"
 
     dynamic_sys_prompt = SystemMessage(content=SYSTEM_PROMPT.content + time_context + memory_context)
 

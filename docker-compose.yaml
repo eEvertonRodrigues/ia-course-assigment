@@ -6,7 +6,8 @@ services:
     ports:
       - "8501:8501"
     volumes:
-      - .:/app
+      - ./src:/app/src
+      - ./public:/app/public
     environment:
       - MONGODB_URL=mongodb://mongo:27017/
       - GROQ_API_KEY=${GROQ_API_KEY}
